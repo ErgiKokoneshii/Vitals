@@ -9,4 +9,4 @@ COPY Makefile /app
 WORKDIR /app/src
 RUN make
 
-CMD ["./collector"]
+CMD ["./server-monitor"]
