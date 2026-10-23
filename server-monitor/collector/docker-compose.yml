@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: vitals
+      MYSQL_USER: vitals
+      MYSQL_PASSWORD: vitals
+      MYSQL_ROOT_PASSWORD: vitalsroot
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uvitals", "-pvitals"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    networks:
+      - vitals-lab
+
+  collector:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: vitals
+      MYSQL_PASSWORD: vitals
+      MYSQL_DATABASE: vitals
+      SAMPLE_INTERVAL_SEC: "2"
+    networks:
+      - vitals-lab
+
+networks:
+  vitals-lab:
+    driver: bridge

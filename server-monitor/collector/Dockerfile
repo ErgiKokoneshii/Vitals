@@ -1,12 +1,12 @@
-FROM debian:trixie
+FROM debian:bookworm-slim
 
-RUN sudo apt-get update && sudo apt-get install -y \
-    gcc make libmysqlclient-dev \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc make default-libmysqlclient-dev pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-COPY    src/ app/src
-COPY Makefile /app
-WORKDIR /app/src
+WORKDIR /app
+COPY Makefile .
+COPY src ./src
 RUN make
 
 CMD ["./server-monitor"]
