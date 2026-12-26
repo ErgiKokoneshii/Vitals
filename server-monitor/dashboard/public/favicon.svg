@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="v-edge" x1="6" y1="3" x2="42" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8ADCB0"/>
+      <stop offset="55%" stop-color="#4A9B74"/>
+      <stop offset="100%" stop-color="#26543E"/>
+    </linearGradient>
+    <linearGradient id="v-facet" x1="24" y1="3" x2="6" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#58B185" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#193327" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="#111916" stroke="url(#v-edge)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="24,3 42,13.5 24,24 6,13.5" fill="url(#v-facet)"/>
+  <path d="M24 3v9M24 45v-9M6 13.5l6.5 3.75M42 13.5l-6.5 3.75" stroke="#8ADCB0" stroke-opacity="0.32" stroke-width="1" stroke-linecap="round"/>
+  <path d="M10.5 24h6l3.2-7.5 3.8 15 3.8-12 2.9 4.5h7.3" stroke="#ECE8DE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="3" r="2.2" fill="#8ADCB0"/>
+</svg>

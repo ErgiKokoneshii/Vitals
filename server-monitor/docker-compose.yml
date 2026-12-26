@@ -47,6 +47,15 @@ services:
     networks:
       - vitals-lab
 
+  dashboard:
+    build: ./dashboard
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+    networks:
+      - vitals-lab
+
 networks:
   vitals-lab:
     driver: bridge

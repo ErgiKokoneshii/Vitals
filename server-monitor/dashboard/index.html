@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitals — Host Telemetry</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <!-- Fixed full-viewport Three.js WebGL world -->
+  <canvas id="world-canvas" class="world-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle atmospheric vignette & grain uniting 3D world and HUD -->
+  <div class="atmosphere-vignette" aria-hidden="true"></div>
+  <div class="atmosphere-grain" aria-hidden="true"></div>
+
+  <!-- Fixed minimal top chrome -->
+  <header class="hud-topbar">
+    <a class="brand" href="#chapter-core" aria-label="Vitals home">
+      <svg class="brand-emblem" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="brand-edge" x1="6" y1="3" x2="42" y2="45" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8ADCB0"/>
+            <stop offset="55%" stop-color="#4A9B74"/>
+            <stop offset="100%" stop-color="#26543E"/>
+          </linearGradient>
+          <linearGradient id="brand-facet" x1="24" y1="3" x2="6" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#58B185" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#193327" stop-opacity="0.06"/>
+          </linearGradient>
+        </defs>
+        <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="#0F1714" stroke="url(#brand-edge)" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="24,3 42,13.5 24,24 6,13.5" fill="url(#brand-facet)"/>
+        <path d="M24 3v9M24 45v-9M6 13.5l6.5 3.75M42 13.5l-6.5 3.75" stroke="#8ADCB0" stroke-opacity="0.3" stroke-width="1" stroke-linecap="round"/>
+        <path d="M10.5 24h6l3.2-7.5 3.8 15 3.8-12 2.9 4.5h7.3" stroke="#ECE8DE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="3" r="2.2" fill="#8ADCB0"/>
+      </svg>
+      <span class="brand-lockup">
+        <span class="brand-wordmark">VITALS</span>
+        <span class="brand-meta">HOST // 2.0S</span>
+      </span>
+    </a>
+
+    <nav class="chapter-nav" aria-label="Telemetry chapters">
+      <a class="chapter-link is-active" href="#chapter-core" data-chapter="0">00 Core</a>
+      <a class="chapter-link" href="#chapter-compute" data-chapter="1">01 Compute</a>
+      <a class="chapter-link" href="#chapter-storage" data-chapter="2">02 Storage</a>
+      <a class="chapter-link" href="#chapter-network" data-chapter="3">03 Network</a>
+    </nav>
+
+    <div id="status-pill" class="status-pill is-loading" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="status-text" class="status-text">Loading</span>
+      <span class="status-sep" aria-hidden="true">/</span>
+      <span id="status-meta" class="status-meta">Connecting</span>
+    </div>
+  </header>
+
+  <!-- Right-edge vertical scroll depth rail -->
+  <aside class="scroll-rail" aria-hidden="true">
+    <span id="scroll-pct" class="scroll-pct">00%</span>
+    <div class="scroll-track">
+      <div id="scroll-thumb" class="scroll-thumb"></div>
+    </div>
+    <span id="scene-health-tag" class="rail-state">STANDBY</span>
+  </aside>
+
+  <!-- Fixed state alert bar (visible only for loading, no data, stale, or unreachable) -->
+  <div id="state-banner" class="state-banner is-loading" role="status" aria-live="polite">
+    <strong id="state-banner-title">Loading metrics</strong>
+    <span id="state-banner-detail">Waiting for the first host sample.</span>
+  </div>
+
+  <!-- Continuous scroll-driven narrative chapters -->
+  <main class="journey">
+    <!-- CHAPTER 00: Core overview -->
+    <section id="chapter-core" class="chapter chapter-core" data-chapter="0">
+      <div class="chapter-inner core-layout">
+        <div class="core-hud">
+          <div class="hud-kicker">
+            <span class="kicker-index">00</span>
+            <span>SYS.TOPOLOGY // LIVE HOST OVERVIEW</span>
+          </div>
+          <h1 class="display-title">Machine<br>Health</h1>
+          <p class="chapter-lead">
+            Live sampling every 2 seconds. Scroll to move through compute, memory, storage strata, and network flow.
+          </p>
+
+          <div class="glance-grid" aria-label="At a glance readings">
+            <div class="glance-cell">
+              <span class="glance-label">CPU</span>
+              <span id="glance-cpu" class="glance-value">--</span>
+            </div>
+            <div class="glance-cell">
+              <span class="glance-label">Memory</span>
+              <span id="glance-mem" class="glance-value">--</span>
+            </div>
+            <div class="glance-cell">
+              <span class="glance-label">Disk</span>
+              <span id="glance-disk" class="glance-value">--</span>
+            </div>
+            <div class="glance-cell">
+              <span class="glance-label">Load (1m)</span>
+              <span id="glance-load" class="glance-value">--</span>
+            </div>
+          </div>
+
+          <div class="scroll-cue" id="scroll-cue">
+            <span class="cue-line" aria-hidden="true"></span>
+            <span>SCROLL TO INSPECT</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 01: Compute & Memory monoliths -->
+    <section id="chapter-compute" class="chapter chapter-compute" data-chapter="1">
+      <div class="chapter-inner compute-layout">
+        <div class="spatial-spacer" aria-hidden="true"></div>
+
+        <div class="chapter-stack">
+          <div class="hud-kicker">
+            <span class="kicker-index">01</span>
+            <span>COMPUTE &amp; MEMORY // MONOLITH CLUSTER</span>
+          </div>
+
+          <article class="hud-panel">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+
+            <header class="panel-head">
+              <div>
+                <h2 class="panel-title">CPU Utilization</h2>
+                <span class="panel-sub">0&ndash;100% &middot; 2m rolling window</span>
+              </div>
+              <div class="panel-metric">
+                <span id="cpu-value" class="metric-big">--</span>
+                <span id="cpu-meta" class="metric-sub">Range --</span>
+              </div>
+            </header>
+
+            <div class="meter-track" aria-hidden="true">
+              <div id="cpu-bar" class="meter-fill"></div>
+            </div>
+
+            <div class="chart-header-inline">
+              <span class="chart-tag">HISTORY CURVE</span>
+              <span id="cpu-chart-summary" class="chart-summary">--</span>
+            </div>
+
+            <div class="chart-frame">
+              <div class="chart-y-axis" aria-hidden="true">
+                <span>100%</span>
+                <span>50%</span>
+                <span>0%</span>
+              </div>
+              <div class="chart-plot">
+                <svg id="cpu-chart" class="chart-svg" role="img" aria-label="CPU usage history"></svg>
+                <div class="chart-x-axis" aria-hidden="true">
+                  <span id="cpu-x-start">--:--:--</span>
+                  <span id="cpu-x-mid">--:--:--</span>
+                  <span id="cpu-x-end">--:--:--</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="hud-panel">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+
+            <header class="panel-head">
+              <div>
+                <h2 class="panel-title">Memory Allocation</h2>
+                <span id="mem-meta" class="panel-sub">-- / -- used</span>
+              </div>
+              <div class="panel-metric">
+                <span id="mem-value" class="metric-big is-mem">--</span>
+                <span class="metric-sub">Used / total</span>
+              </div>
+            </header>
+
+            <div class="meter-track" aria-hidden="true">
+              <div id="mem-bar" class="meter-fill is-mem"></div>
+            </div>
+
+            <div class="chart-header-inline">
+              <span class="chart-tag">HISTORY CURVE</span>
+              <span id="mem-chart-summary" class="chart-summary">--</span>
+            </div>
+
+            <div class="chart-frame">
+              <div class="chart-y-axis" aria-hidden="true">
+                <span>100%</span>
+                <span>50%</span>
+                <span>0%</span>
+              </div>
+              <div class="chart-plot">
+                <svg id="mem-chart" class="chart-svg" role="img" aria-label="Memory usage history"></svg>
+                <div class="chart-x-axis" aria-hidden="true">
+                  <span id="mem-x-start">--:--:--</span>
+                  <span id="mem-x-mid">--:--:--</span>
+                  <span id="mem-x-end">--:--:--</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02: Storage & Load basalt strata -->
+    <section id="chapter-storage" class="chapter chapter-storage" data-chapter="2">
+      <div class="chapter-inner storage-layout">
+        <div class="chapter-stack">
+          <div class="hud-kicker">
+            <span class="kicker-index">02</span>
+            <span>STORAGE &amp; LOAD // BASALT STRATA</span>
+          </div>
+
+          <article class="hud-panel">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+
+            <header class="panel-head">
+              <div>
+                <h2 class="panel-title">Disk Volume</h2>
+                <span id="disk-meta" class="panel-sub">-- / -- used</span>
+              </div>
+              <div class="panel-metric">
+                <span id="disk-value" class="metric-big">--</span>
+                <span class="metric-sub">Allocated</span>
+              </div>
+            </header>
+
+            <div class="meter-track" aria-hidden="true">
+              <div id="disk-bar" class="meter-fill"></div>
+            </div>
+          </article>
+
+          <article class="hud-panel">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+
+            <header class="panel-head">
+              <div>
+                <h2 class="panel-title">System Load Average</h2>
+                <span class="panel-sub">Queue depth &mdash; plain values, not percentages</span>
+              </div>
+            </header>
+
+            <div class="load-grid">
+              <div class="load-tile">
+                <span class="load-period">1 MIN</span>
+                <span id="load1" class="load-num">--</span>
+              </div>
+              <div class="load-tile">
+                <span class="load-period">5 MIN</span>
+                <span id="load5" class="load-num">--</span>
+              </div>
+              <div class="load-tile">
+                <span class="load-period">15 MIN</span>
+                <span id="load15" class="load-num">--</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="spatial-spacer" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03: Network Flow Particle Portal -->
+    <section id="chapter-network" class="chapter chapter-network" data-chapter="3">
+      <div class="chapter-inner network-layout">
+        <div class="hud-kicker">
+          <span class="kicker-index">03</span>
+          <span>NETWORK I/O // PARTICLE FLOW PORTAL</span>
+        </div>
+
+        <article class="hud-panel hud-panel-wide">
+          <span class="corner tl" aria-hidden="true"></span>
+          <span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span>
+          <span class="corner br" aria-hidden="true"></span>
+
+          <header class="panel-head network-head">
+            <div>
+              <h2 class="panel-title">Throughput History</h2>
+              <span class="panel-sub">Calculated from cumulative byte counters &middot; reset-safe</span>
+            </div>
+
+            <div class="net-live-pair">
+              <div class="net-badge is-rx">
+                <span class="net-dir">RX &darr;</span>
+                <span id="net-rx-now" class="net-val">--</span>
+              </div>
+              <div class="net-badge is-tx">
+                <span class="net-dir">TX &uarr;</span>
+                <span id="net-tx-now" class="net-val">--</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="chart-header-inline">
+            <span class="chart-legend">
+              <span class="legend-item"><i class="legend-swatch swatch-rx"></i>RX receive</span>
+              <span class="legend-item"><i class="legend-swatch swatch-tx"></i>TX send</span>
+            </span>
+            <span id="net-chart-summary" class="chart-summary">--</span>
+          </div>
+
+          <div class="chart-frame">
+            <div class="chart-y-axis" aria-hidden="true">
+              <span id="net-y-max">--</span>
+              <span id="net-y-mid">--</span>
+              <span id="net-y-min">0 B/s</span>
+            </div>
+            <div class="chart-plot">
+              <svg id="net-chart" class="chart-svg chart-svg-wide" role="img" aria-label="Network receive and transmit history"></svg>
+              <div class="chart-x-axis" aria-hidden="true">
+                <span id="net-x-start">--:--:--</span>
+                <span id="net-x-mid">--:--:--</span>
+                <span id="net-x-end">--:--:--</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <footer class="hud-footer">
+          <span>VITALS // HOST MONITOR</span>
+          <span id="footer-updated">AWAITING SAMPLE</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
